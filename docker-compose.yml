@@ -1,0 +1,29 @@
+services:
+  jenkins:
+    image: jenkins/jenkins:lts-jdk21
+    container_name: jenkins-tp01-I4a
+    user: root
+    privileged: true
+    ports:
+      - "9090:8080" # Jenkins UI
+      - "50000:50000" # Jenkins agents (JNLP)
+    volumes:
+      - ./jenkins_home:/var/jenkins_home
+    networks:
+      - jenkinsnet
+    restart: unless-stopped
+
+  laravel-agent:
+    build:
+      context: ./laravel-agent
+    image: i4a/jenkins-agent:latest
+    container_name: jenkins-laravel-agent-I4a
+    environment:
+      - "JENKINS_AGENT_SSH_PUBKEY=ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILnHr3EO2F6INTaRN6qYMms0E8klJ2O5Xf0DgOIk437S User@DESKTOP-KPD5D9S"
+    networks:
+      - jenkinsnet
+    restart: unless-stopped
+
+networks:
+  jenkinsnet:
+    driver: bridge
